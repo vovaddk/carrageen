@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrageen | Marble your own silk scarf</title>
+<meta name="description" content="Drop colour on the bath, pull a comb through it and order a silk scarf printed from exactly that pattern. A portfolio demo of an invented studio.">
+<meta name="theme-color" content="#3d0a2a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carrageen: marble your own silk scarf">
+<meta property="og:description" content="Drop colour, pull a comb, print it on silk. A portfolio demo of an invented studio.">
+<meta property="og:image" content="https://vovaddk.github.io/carrageen/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A marbled pattern in pink, red, orange and ultramarine with the name Carrageen on a jar label">
+<meta property="og:url" content="https://vovaddk.github.io/carrageen/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles.css">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#shelves">Skip the bath</a>
+
+<header class="top plank">
+  <a class="wordmark" href="#bath">Carrageen</a>
+  <button class="menu" type="button" popovertarget="shop"><i data-icon="menu"></i><span>Shop</span></button>
+  <nav id="shop" popover aria-label="Shop">
+    <ul>
+      <li><a href="#shelves" data-jar="1">Shelves</a></li>
+      <li><a href="#silk" data-jar="2">The silk</a></li>
+      <li><a href="#patterns" data-jar="0">Patterns</a></li>
+      <li><a href="#print" data-jar="3">Print</a></li>
+      <li><a href="#questions" data-jar="5">Questions</a></li>
+    </ul>
+  </nav>
+  <a class="lid lid--small" href="#order">Order<span data-total aria-hidden="true"></span></a>
+</header>
+
+<main>
+<section id="bath" aria-labelledby="title">
+  <div id="tray" role="application" tabindex="0" aria-label="Marbling bath" aria-describedby="bath-help">
+    <canvas id="water" aria-hidden="true"></canvas>
+    <div id="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <svg id="thread" aria-hidden="true" hidden><line class="guide"/><line class="pull"/><circle/></svg>
+    <span id="cursor" aria-hidden="true"></span>
+  </div>
+  <p id="bath-help" class="unseen">Arrow keys move the hand, Shift makes small steps. Space drops colour, or starts and ends a stroke. Escape cancels a stroke. Choose the tool and the jar with the controls after the bath.</p>
+
+  <div id="label" class="paper">
+    <h1 id="title">Marble your own silk scarf</h1>
+    <p>Drop colour on the bath, pull a comb through it. We print exactly what you made.</p>
+    <a class="lid" href="#order"><span data-order-size>Order this scarf</span> <span data-total></span></a>
+  </div>
+
+  <div id="bench">
+    <fieldset id="jars"><legend class="unseen">Colour to drop</legend></fieldset>
+    <div id="tools" class="paper">
+      <fieldset class="tools">
+        <legend class="unseen">Tool</legend>
+        <label><input type="radio" name="tool" value="drop" checked><i data-icon="drop"></i><span>Drop</span></label>
+        <label><input type="radio" name="tool" value="line"><i data-icon="line"></i><span>Stylus</span></label>
+        <label><input type="radio" name="tool" value="comb"><i data-icon="comb"></i><span>Comb</span></label>
+        <label><input type="radio" name="tool" value="swirl"><i data-icon="swirl"></i><span>Swirl</span></label>
+      </fieldset>
+      <div class="sizer">
+        <label for="size" id="size-name">Drop size</label>
+        <input id="size" type="range" min="0" max="100" value="40">
+        <label class="sway" hidden><input type="checkbox" id="sway"> Sway</label>
+      </div>
+      <p id="hint">Tap the bath. Hold for a bigger drop.</p>
+    </div>
+  </div>
+
+  <div class="counter plank">
+    <div class="ready">
+      <span id="ready-name">Ready recipes</span>
+      <ul id="ready" aria-labelledby="ready-name"></ul>
+    </div>
+    <div class="steps">
+      <button type="button" id="skip" hidden><i data-icon="skip"></i><span>Finish now</span></button>
+      <button type="button" id="undo"><i data-icon="undo"></i><span>Undo</span></button>
+      <button type="button" id="redo"><i data-icon="redo"></i><span class="unseen">Redo</span></button>
+      <button type="button" id="clear"><i data-icon="clear"></i><span>Start over</span></button>
+      <button type="button" data-copy><i data-icon="link"></i><span>Copy link</span></button>
+      <span id="count"></span>
+    </div>
+  </div>
+  <div id="notice" class="paper" hidden><p></p><button type="button" class="plain" id="notice-act" hidden></button><button type="button" class="plain" id="notice-close">Close</button></div>
+</section>
+
+<section id="shelves" class="field" style="--field: var(--j1); --on: var(--t1)" aria-labelledby="shelves-title">
+  <div class="lede">
+    <h2 id="shelves-title">Take down another shelf</h2>
+    <p>Your pattern remembers jars, not colours. Choose a shelf and the same drops and strokes are poured again from its six jars. The rest of the shop follows.</p>
+  </div>
+  <fieldset id="wall"><legend class="unseen">Shelf of colours</legend></fieldset>
+</section>
+
+<section id="silk" class="field" style="--field: var(--j2); --on: var(--t2)" aria-labelledby="silk-title">
+  <div class="rail"><h2 id="silk-title"><span>Give it</span> <span>a tug</span></h2><canvas id="cloth" aria-hidden="true"></canvas></div>
+  <div class="silk-text">
+    <div>
+      <p>This is your pattern on silk twill, as heavy as the real thing and pinned to a rail. Grab it anywhere. When the bath changes, so does the cloth.</p>
+      <p class="row"><button type="button" class="lid" id="shake">Shake it</button> <button type="button" class="plain" id="breeze" aria-pressed="true">Breeze</button></p>
+    </div>
+    <fieldset class="tags" data-sizes="cloth-size"><legend>Hang another size</legend></fieldset>
+  </div>
+</section>
+
+<section id="patterns" class="field" style="--field: var(--j0); --on: var(--t0)" aria-labelledby="patterns-title">
+  <div class="lede">
+    <h2 id="patterns-title">Four old patterns, one step at a time</h2>
+    <p>Marblers have pulled these for centuries. Each is a handful of moves made in the right order. Walk through them here, then take one to the bath and spoil it your own way.</p>
+  </div>
+  <div id="line"></div>
+</section>
+
+<section id="print" class="field" style="--field: var(--j3); --on: var(--t3)" aria-labelledby="print-title">
+  <div class="lede">
+    <h2 id="print-title">What silk keeps, and what it can’t</h2>
+    <p>A pattern here is a list of moves, not a picture, so it has no pixels to run out of. Silk does. Look closer and compare.</p>
+  </div>
+  <div class="compare">
+    <figure class="glass">
+      <div class="lens"><canvas id="lens" role="img" aria-label="Your pattern magnified: the recipe on the left half, the same spot printed on silk on the right half"></canvas></div>
+      <figcaption><span>The recipe</span><span>On silk</span></figcaption>
+      <label for="zoom">Look closer <output id="zoom-out" for="zoom"></output></label>
+      <input id="zoom" type="range" min="0" max="100" value="62">
+    </figure>
+    <div class="truth">
+      <h3>Kept</h3>
+      <ul>
+        <li><b>Every line down to 0.3 mm.</b> We print at 300 dots per inch. Finer veins melt into the weave.</li>
+        <li><b>The whole picture inside the corner marks.</b> Up to 5 mm on each side turns under with the hem.</li>
+      </ul>
+      <h3>Not kept</h3>
+      <ul>
+        <li><b>The glow of a screen.</b> Ink on silk is a little softer. This is roughly how your six jars dry:
+          <span id="dry" aria-hidden="true"></span></li>
+        <li><b>A perfect back.</b> Colour goes through the cloth, but the reverse is about a fifth paler.</li>
+        <li><b>Identical twins.</b> Steam moves the shades slightly, so two prints of one recipe are sisters.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 class="how-title">From your bath to the post</h3>
+  <ol class="how">
+    <li><b>We open your recipe</b> and work it out again at print size, strip by strip. Nothing is enlarged.</li>
+    <li><b>We print a test strip</b> on the same roll and check it against the jars by daylight.</li>
+    <li><b>We steam the silk</b> for an hour, which fixes the dye, then wash and press it.</li>
+    <li><b>We hem it</b> the way you chose and post it twelve working days after your order.</li>
+  </ol>
+</section>
+
+<section id="order" class="field" style="--field: var(--j4); --on: var(--t4)" aria-labelledby="order-title">
+  <div class="parcel">
+    <h2 id="order-title">Order your pattern</h2>
+    <div class="piece"><canvas id="piece" role="img" aria-label="The piece you are ordering, laid flat"></canvas></div>
+    <div class="keep">
+      <p>Keep the pattern, whether you order or not.</p>
+      <div class="row">
+        <button type="button" class="plain" data-copy><i data-icon="link"></i><span>Copy link</span></button>
+        <button type="button" class="plain" id="save"><i data-icon="save"></i><span>Save picture</span></button>
+        <button type="button" class="plain" id="save-print"><i data-icon="save"></i><span>Save print file</span></button>
+      </div>
+      <div id="printing" hidden><progress max="1" value="0" aria-label="Print file"></progress><button type="button" class="plain" id="stop-print">Cancel</button></div>
+      <p id="save-note"></p>
+    </div>
+  </div>
+
+  <div class="paper form-paper">
+    <form id="form" novalidate aria-labelledby="order-title">
+      <p class="demo"><b>This is a demo.</b> The studio is invented, nothing is sent or charged, and there is nowhere to type a card number.</p>
+      <fieldset class="tags" data-sizes="size"><legend>Size</legend></fieldset>
+      <fieldset class="edges" id="edges"><legend>Edge</legend></fieldset>
+      <div class="pair">
+        <div class="field-row"><label for="quantity">How many</label>
+          <select id="quantity" name="quantity"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="field-row"><label for="zone">Deliver to</label><select id="zone" name="zone"></select></div>
+      </div>
+      <div class="field-row"><label for="name">Name</label>
+        <input id="name" name="name" required maxlength="80" autocomplete="name" data-error="name-error">
+        <p class="error" id="name-error"><i data-icon="error"></i><span>Enter your name, so we know who the silk is for.</span></p></div>
+      <div class="field-row"><label for="email">Email</label>
+        <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" data-error="email-error">
+        <p class="error" id="email-error"><i data-icon="error"></i><span>Enter an email address like you@example.com.</span></p></div>
+      <div class="field-row"><label for="note">Gift note <small>optional, up to 140 characters</small></label>
+        <textarea id="note" name="note" rows="2" maxlength="140"></textarea></div>
+      <dl class="bill" id="bill"></dl>
+      <p><small>Every piece is made for one person, so we take it back only if we printed it badly.</small></p>
+      <button class="lid lid--wide" type="submit">Place demo order</button>
+    </form>
+    <div id="done" hidden tabindex="-1">
+      <h3>Your demo order is ready</h3>
+      <p id="done-text"></p>
+      <dl class="bill" id="done-bill"></dl>
+      <p>Nothing was sent and nobody will charge you. The link below is real, though: it holds the whole pattern.</p>
+      <div class="row"><button type="button" class="lid" data-copy><i data-icon="link"></i><span>Copy link</span></button><button type="button" class="plain" id="again">Change the order</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="field" style="--field: var(--j5); --on: var(--t5)" aria-labelledby="questions-title">
+  <h2 id="questions-title">Questions people ask at the counter</h2>
+  <div class="answers">
+    <details name="q"><summary>What if I have never marbled anything?</summary><p>Start from a ready recipe and pull one comb through it. Undo takes back your moves one by one, exactly, so you cannot ruin a pattern.</p></details>
+    <details name="q"><summary>What does carrageen mean?</summary><p>It is a red seaweed. Boiled in water it makes a thick, slippery bath that paint can float on. Ox gall, the first jar on every shelf, is clear: a drop of it opens a window down to the bath.</p></details>
+    <details name="q"><summary>Will the scarf look exactly like my screen?</summary><p>The shapes will. The colours will be a touch softer, and lines thinner than 0.3 mm will blur into the weave. The magnifier above shows both.</p></details>
+    <details name="q"><summary>Can I order the same pattern again?</summary><p>Yes. The link holds the whole recipe, so keep it. Further prints of the same pattern in one order cost 15% less, because the test strip is already done.</p></details>
+    <details name="q"><summary>Can I send someone a pattern to finish?</summary><p>Copy the link and send it. They get your bath as you left it and can undo your moves, add theirs and send it back.</p></details>
+    <details name="q"><summary>How do I wash it?</summary><p>By hand in cool water with a mild soap. Roll it in a towel, then iron it damp on the silk setting.</p></details>
+    <details name="q"><summary>Can I return it?</summary><p>If we printed it badly, we print it again. We would not take back a pattern made for one person. The order form says so above the button.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="field" style="--field: var(--j1); --on: var(--t1)">
+  <p class="sign">Carrageen</p>
+  <div>
+    <p>Carrageen is an invented studio, made as a front-end portfolio piece. The people, prices and delivery times are made up, and orders go nowhere. The marbling is real maths.</p>
+    <p><a href="https://github.com/vovaddk/carrageen">Source code</a> <a href="#bath">Back to the bath</a></p>
+  </div>
+</footer>
+
+<div id="announcer" class="unseen" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">The bath, the cloth and the order form need JavaScript.</p></noscript>
+</body>
+</html>
