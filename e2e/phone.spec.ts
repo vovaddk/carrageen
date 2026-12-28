@@ -64,10 +64,13 @@ test('has no accessibility violations with the menu open', async ({ page }) => {
 });
 
 test('scrolling past the bath does not cut the opening pattern short', async ({ page }) => {
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
-  const at = await silk(page);
-  await swipe(page, [at.x, at.y + 60], [at.x, at.y - 160]);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
-  await expect(page.locator('#count')).toHaveText('57 of 128 moves');
-  expect(recipeOf(page)).toBeNull();
+  // On a slow machine the swipe itself may hang longer than a finger rests, and that is a touch: try again.
+  await expect(async () => {
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    const at = await silk(page);
+    await swipe(page, [at.x, at.y + 60], [at.x, at.y - 160]);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
+    await expect(page.locator('#count')).toHaveText('57 of 128 moves', { timeout: 15_000 });
+    expect(recipeOf(page)).toBeNull();
+  }).toPass();
 });

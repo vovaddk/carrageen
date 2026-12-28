@@ -138,9 +138,10 @@ test('another shelf changes the inks and the page, not the strokes', async ({ pa
 });
 
 test('a ready recipe replaces the pattern and undo returns it in one step', async ({ page }) => {
+  // Without the performance: on a slow machine it can end before "Finish now" is pressed.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(linkTo(SMALL));
   await page.locator('#ready').getByRole('button', { name: 'Gelgit' }).click();
-  await page.getByRole('button', { name: 'Finish now' }).click();
   await expect.poll(() => recipeOf(page)?.ops.length).toBe(87);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect.poll(() => recipeOf(page)?.ops).toEqual(SMALL.ops);
@@ -188,8 +189,7 @@ test('draws nothing when there is nothing to draw', async ({ page }) => {
   await page.locator('.sheet--gelgit').getByText('Rake back', { exact: true }).click();
   await page.locator('#cloth').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
   const windy = await draws();
-  await page.waitForTimeout(600);
-  expect(await draws()).toBeGreaterThan(windy + 5);
+  await expect.poll(draws).toBeGreaterThan(windy + 5);
   await page.locator('#questions').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
   await still(page);
   const away = await draws();

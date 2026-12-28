@@ -48,7 +48,7 @@ The numbers in a recipe are rounded to the grid of the link when a move is made,
 
 `src/gl/marbler.ts` does the walk in a WebGL2 fragment shader, with the moves packed in a float texture. `src/core/marble.ts` does it in plain TypeScript. The second one is the reference for the tests, and it draws the page when there is no WebGL.
 
-A browser test draws 16 patterns with both and compares every pixel. It fails if fewer than 99.8% of the pixels agree in any of them; on my machine the worst pattern had 99.89%. The graphics card counts in 32 bits and TypeScript in 64, so a pixel on the edge between two colours can fall either way.
+A browser test draws 16 patterns with both and compares every pixel. The graphics card counts in 32 bits and TypeScript in 64, so a pixel on the edge between two colours can fall either way. The test looks inside each pixel that differs: at least 99.9% of the picture must match there too. On my graphics card the worst pattern has 99.89% of the pixels identical and 99.998% with edges allowed. In software WebGL, as on the CI server, it is 98.8% and 99.98%.
 
 ### Staying smooth
 

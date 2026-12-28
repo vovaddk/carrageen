@@ -1,5 +1,6 @@
 /** Draws the same recipes with the shader and with `inkAt`, and reports how many pixels differ. */
 import { rgb } from '../../src/core/colour';
+import { inkAt } from '../../src/core/marble';
 import { snap, type Op } from '../../src/core/ops';
 import { random } from '../../src/core/random';
 import { allOps, chance, OPENING, TRADITIONS } from '../../src/core/recipes';
@@ -26,6 +27,26 @@ function share(a: ArrayLike<number>, b: ArrayLike<number>): number {
   let same = 0;
   for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!) < 6) same++;
   return same / (a.length / 4);
+}
+
+/**
+ * Every pixel where the two differ has to lie on an edge: somewhere inside that pixel
+ * the TypeScript version has to give the shader's colour too. Returns the share that passes.
+ */
+function near(shader: ArrayLike<number>, plain: ArrayLike<number>, ops: readonly Op[]): number {
+  let good = 0;
+  for (let i = 0; i < SIDE * SIDE; i++) {
+    const at = i * 4;
+    const isInk = (c: ArrayLike<number>) => [0, 1, 2].every((k) => Math.abs(c[k]! - shader[at + k]!) < 3);
+    let found = [0, 1, 2].every((k) => Math.abs(plain[at + k]! - shader[at + k]!) < 3);
+    for (let s = 0; s < 81 && !found; s++) {
+      const x = VIEW.x + ((i % SIDE) + (s % 9) / 8) * VIEW.pixel;
+      const y = VIEW.y + (Math.floor(i / SIDE) + Math.floor(s / 9) / 8) * VIEW.pixel;
+      found = isInk(INKS[inkAt(x, y, ops)]!);
+    }
+    if (found) good++;
+  }
+  return good / (SIDE * SIDE);
 }
 
 function run() {
@@ -56,7 +77,10 @@ function run() {
     cases[`strokes ${i}`] = strokes(i);
     cases[`chance ${i}`] = chance(i);
   }
-  const parity = Object.fromEntries(Object.entries(cases).map(([name, ops]) => [name, share(shader(ops, 1), plain(ops))]));
+  const parity = Object.fromEntries(Object.entries(cases).map(([name, ops]) => {
+    const [a, b] = [shader(ops, 1), plain(ops)];
+    return [name, { same: share(a, b), near: near(a, b, ops) }];
+  }));
 
   // One picture against the same picture put together from tiles cut in awkward places.
   const press = new Press();

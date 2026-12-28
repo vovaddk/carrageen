@@ -7,6 +7,10 @@ test('the shader and the TypeScript version draw the same pattern', async ({ pag
   console.log(parity, { tiles });
   expect(error).toBe(0);
   expect(tiles).toBeGreaterThan(0.999);
-  // The card counts in 32 bits, TypeScript in 64: a pixel lying exactly on an edge may fall either way.
-  for (const [name, share] of Object.entries(parity)) expect(share, name).toBeGreaterThan(0.998);
+  // The card counts in 32 bits, TypeScript in 64: a pixel on an edge may fall either way, any other may not.
+  // Software WebGL rounds more roughly than a card, so the finest patterns have more such pixels there.
+  for (const [name, { same, near }] of Object.entries(parity)) {
+    expect(near, `${name}, edges allowed`).toBeGreaterThan(0.999);
+    expect(same, name).toBeGreaterThan(process.env.CI ? 0.98 : 0.998);
+  }
 });
